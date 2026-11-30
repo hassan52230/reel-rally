@@ -21,6 +21,8 @@ Runs entirely in the browser: no backend, no account, no API keys.
 **Brand side**
 - Review queue with approve / reject and optional feedback for the creator.
 - Approving is blocked once a campaign's paid slots are filled, so a brand never overspends.
+- Payout report: total owed to creators, and a CSV download with one row per creator and
+  campaign (approved videos and amount), ready for accounting.
 - "New campaign" form with validation (payout, slots, deadline, platforms, requirements,
   example links).
 
@@ -55,6 +57,7 @@ src/
 │   ├── types.ts        # Campaign, Submission, AppState
 │   ├── platform.ts     # Video link normalising and platform detection
 │   ├── campaigns.ts    # Deadlines, slots, sorting, earnings, submission + form validation
+│   ├── payouts.ts      # Payout report and CSV export
 │   ├── store.ts        # Reducer and localStorage persistence
 │   └── seed.ts         # Sample campaigns
 ├── components/         # CampaignList, CampaignDetail, MySubmissions, ReviewQueue, NewCampaign

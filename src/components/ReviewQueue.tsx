@@ -1,5 +1,6 @@
 import { useState, type Dispatch } from "react";
 import { formatMoney, slotsLeft } from "../lib/campaigns";
+import { payoutCsv, payoutReport } from "../lib/payouts";
 import type { Action } from "../lib/store";
 import type { AppState } from "../lib/types";
 import { PlatformBadge, StatusBadge } from "./Badges";
@@ -15,6 +16,19 @@ export default function ReviewQueue({ state, dispatch }: Props) {
   const pending = state.submissions.filter((s) => s.status === "pending");
   const reviewed = state.submissions.filter((s) => s.status !== "pending").slice(0, 10);
 
+  const payouts = payoutReport(state.campaigns, state.submissions);
+  const owed = payouts.reduce((sum, r) => sum + r.payoutCents, 0);
+
+  const downloadPayouts = () => {
+    const blob = new Blob([payoutCsv(payouts)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `reel-rally-payouts-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const review = (id: string, status: "approved" | "rejected") => {
     dispatch({ type: "review", id, status, note: notes[id] ?? "", at: new Date().toISOString() });
     setNotes(({ [id]: _, ...rest }) => rest);
@@ -22,6 +36,15 @@ export default function ReviewQueue({ state, dispatch }: Props) {
 
   return (
     <section>
+      <div className="payout-bar">
+        <div>
+          <strong>{formatMoney(owed)}</strong> owed to creators for {payouts.reduce((n, r) => n + r.approvedVideos, 0)} approved video(s)
+        </div>
+        <button className="primary" onClick={downloadPayouts} disabled={payouts.length === 0}>
+          Download payout report (CSV)
+        </button>
+      </div>
+
       <h2>Waiting for review</h2>
       {pending.length === 0 && <p className="empty">All caught up. New submissions show up here.</p>}
       <div className="review-list">
